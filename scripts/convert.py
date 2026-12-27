@@ -3,15 +3,34 @@
 
 import os
 import re
+import time
 import urllib.request
 
-SOURCE_URL = "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/global.yaml"
+SOURCE_URLS = [
+    "https://raw.githubusercontent.com/VPSDance/ai-proxy-rules/main/rules/clash/global.yaml",
+    "https://cdn.jsdelivr.net/gh/VPSDance/ai-proxy-rules@main/rules/clash/global.yaml",
+]
+
+
+def fetch_source() -> str:
+    last_err: Exception | None = None
+    for attempt in range(1, 4):
+        for url in SOURCE_URLS:
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "ai-rules-mrs-bot/1.0"})
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    text = resp.read().decode("utf-8")
+                    print(f"Fetched {len(text)} bytes from {url}")
+                    return text
+            except Exception as err:
+                print(f"Attempt {attempt} failed for {url}: {err}")
+                last_err = err
+        time.sleep(3 * attempt)
+    raise RuntimeError(f"Failed to fetch global.yaml from all sources: {last_err}")
 
 
 def main() -> None:
-    req = urllib.request.Request(SOURCE_URL, headers={"User-Agent": "ai-rules-mrs-bot/1.0"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        text = resp.read().decode("utf-8")
+    text = fetch_source()
 
     domains: list[str] = []
     ips: list[str] = []
