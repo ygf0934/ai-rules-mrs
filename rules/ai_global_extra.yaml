@@ -18,6 +18,8 @@ payload:
   - PROCESS-NAME,cursor
   - PROCESS-NAME,Antigravity
   - PROCESS-NAME,Antigravity.exe
+  - PROCESS-NAME,agy
+  - PROCESS-NAME,agy.exe
   - PROCESS-NAME,antigravity
   - DOMAIN-KEYWORD,chatgpt-async-webps-prod
   - DOMAIN-KEYWORD,openai
